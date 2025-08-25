@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Registro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .signature-container {
+            border: 2px dashed #e1e5e9;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .signature-container:hover {
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        #signatureCanvas {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: crosshair;
+            background: white;
+            display: block;
+            margin: 10px auto;
+        }
+        
+        .signature-buttons {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .btn-secondary {
+            padding: 8px 16px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #c3e6cb;
+            display: none;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #f5c6cb;
+            display: none;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            #signatureCanvas {
+                width: 100%;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Formulario de Registro</h1>
+        <form id="registroForm">
+            <div class="form-group">
+                <label for="nombre">Nombre Completo:</label>
+                <input type="text" id="nombre" name="nombre" required 
+                       placeholder="Ingresa tu nombre completo">
+            </div>
+            
+            <div class="form-group">
+                <label for="rut">RUT:</label>
+                <input type="text" id="rut" name="rut" required 
+                       placeholder="12.345.678-9" maxlength="12">
+            </div>
+            
+            <div class="form-group">
+                <label>Firma Digital:</label>
+                <div class="signature-container">
+                    <canvas id="signatureCanvas" width="400" height="200"></canvas>
+                    <div class="signature-buttons">
+                        <button type="button" class="btn-secondary" onclick="clearSignature()">
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary">Enviar Formulario</button>
+        </form>
+        
+        <div id="successMessage" class="success-message">
+            ✅ Formulario enviado exitosamente a Google Sheets
+        </div>
+        
+        <div id="errorMessage" class="error-message">
+            ❌ Error al enviar el formulario. Por favor intenta nuevamente.
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let isDrawing = false;
+        let canvas = document.getElementById('signatureCanvas');
+        let ctx = canvas.getContext('2d');
+        
+        // Configurar canvas
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        
+        // Eventos para firma digital
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        
+        // Eventos táctiles para dispositivos móviles
+        canvas.addEventListener('touchstart', handleTouch);
+        canvas.addEventListener('touchmove', handleTouch);
+        canvas.addEventListener('touchend', stopDrawing);
+        
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 
+                                              e.type === 'touchmove' ? 'mousemove' : 'mouseup', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Validar RUT chileno
+        function validarRUT(rut) {
+            rut = rut.replace(/\./g, '').replace('-', '');
+            if (rut.length < 8 || rut.length > 9) return false;
+            
+            const cuerpo = rut.slice(0, -1);
+            const dv = rut.slice(-1).toLowerCase();
+            
+            let suma = 0;
+            let multiplo = 2;
+            
+            for (let i = cuerpo.length - 1; i >= 0; i--) {
+                suma += multiplo * parseInt(cuerpo[i]);
+                multiplo = multiplo === 7 ? 2 : multiplo + 1;
+            }
+            
+            const dvCalculado = 11 - (suma % 11);
+            const dvFinal = dvCalculado === 11 ? '0' : dvCalculado === 10 ? 'k' : dvCalculado.toString();
+            
+            return dv === dvFinal;
+        }
+        
+        // Formatear RUT
+        function formatearRUT(rut) {
+            rut = rut.replace(/\./g, '').replace('-', '');
+            if (rut.length > 1) {
+                const cuerpo = rut.slice(0, -1);
+                const dv = rut.slice(-1);
+                return cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + dv;
+            }
+            return rut;
+        }
+        
+        // Evento input para formatear RUT automáticamente
+        document.getElementById('rut').addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\./g, '').replace('-', '');
+            if (valor.length > 1) {
+                e.target.value = formatearRUT(valor);
+            }
+        });
+        
+        // Manejar envío del formulario
+        document.getElementById('registroForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('nombre').value.trim();
+            const rut = document.getElementById('rut').value.trim();
+            const signatureData = canvas.toDataURL();
+            
+            // Validaciones
+            if (!nombre || !rut) {
+                showMessage('error', 'Por favor completa todos los campos obligatorios.');
+                return;
+            }
+            
+            if (!validarRUT(rut)) {
+                showMessage('error', 'El RUT ingresado no es válido.');
+                return;
+            }
+            
+            // Verificar que hay una firma
+            const isCanvasBlank = !canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(channel => channel !== 0);
+            if (isCanvasBlank) {
+                showMessage('error', 'Por favor proporciona tu firma digital.');
+                return;
+            }
+            
+            // Preparar datos para envío
+            const formData = {
+                nombre: nombre,
+                rut: rut,
+                firma: signatureData,
+                fecha: new Date().toLocaleString('es-CL')
+            };
+            
+            // Simular envío (aquí conectarías con Google Sheets)
+            try {
+                await enviarAGoogleSheets(formData);
+                showMessage('success', 'Formulario enviado exitosamente a Google Sheets');
+                document.getElementById('registroForm').reset();
+                clearSignature();
+            } catch (error) {
+                showMessage('error', 'Error al enviar el formulario. Por favor intenta nuevamente.');
+                console.error('Error:', error);
+            }
+        });
+        
+        // Función para enviar a Google Sheets (placeholder)
+        async function enviarAGoogleSheets(datos) {
+            // AQUÍ DEBES REEMPLAZAR CON TU URL DE GOOGLE APPS SCRIPT
+            const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyCEeU0YeDQSZ4v1j61CLkVMlWZqyxg8srvtX7LUg0KEgCU4nxXjfb5sP5GqQ1HNn9adg/exec';
+            
+            const response = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(datos)
+            });
+            
+            if (!response.ok) {
+                throw new Error('Error en la respuesta del servidor');
+            }
+            
+            return await response.json();
+        }
+        
+        function showMessage(type, message) {
+            const successDiv = document.getElementById('successMessage');
+            const errorDiv = document.getElementById('errorMessage');
+            
+            successDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            
+            if (type === 'success') {
+                successDiv.textContent = '✅ ' + message;
+                successDiv.style.display = 'block';
+            } else {
+                errorDiv.textContent = '❌ ' + message;
+                errorDiv.style.display = 'block';
+            }
+            
+            // Ocultar mensaje después de 5 segundos
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
